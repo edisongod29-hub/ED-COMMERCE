@@ -1,0 +1,8 @@
+{
+  "name": " ED-COMMERCE",
+  "description": "ED-COMMERCE — Le commerce sans frontières. Marketplace multi-vendeurs moderne pour le Bénin et l\u0027Afrique de l\u0027Ouest en FCFA.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,0 +1,649 @@
+{
+  "entities": {
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Authoritative administrator privilege record.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "role": { "type": "string", "enum": ["ADMIN", "SUPER_ADMIN"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role", "createdAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Publicly safe user profile metadata (PII isolated in private subcollection).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "avatarUrl": { "type": "string", "maxLength": 500 },
+        "activeSpace": { "type": "string", "enum": ["CUSTOMER", "SELLER", "DELIVERY_AGENT", "SUPPORT_AGENT", "ADMIN"] },
+        "accountStatus": { "type": "string", "enum": ["active", "suspended"] },
+        "notificationPrefs": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "activeSpace", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Isolated PII for a user account.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "city": { "type": "string", "maxLength": 80 },
+        "emailVerified": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "emailVerified", "updatedAt"]
+    },
+    "UserRoleDoc": {
+      "title": "UserRoleDoc",
+      "description": "Server-enforced multi-role assignments for a user.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "roles": { "type": "array", "description": "Assigned role list (max 6)" },
+        "accountStatus": { "type": "string", "enum": ["active", "suspended"] },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["uid", "roles", "updatedAt", "updatedBy"]
+    },
+    "SellerProfile": {
+      "title": "SellerProfile",
+      "description": "Seller verification and fiscal identity record.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "businessName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "ifuNumber": { "type": "string", "maxLength": 40 },
+        "phone": { "type": "string", "minLength": 6, "maxLength": 32 },
+        "city": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "verificationStatus": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "rejectionReason": { "type": "string", "maxLength": 300 },
+        "commissionRate": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "businessName", "phone", "city", "verificationStatus", "commissionRate", "createdAt", "updatedAt"]
+    },
+    "Store": {
+      "title": "Store",
+      "description": "Multi-vendor boutique storefront with delivery configuration.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 100, "pattern": "^[a-z0-9\\-]+$" },
+        "description": { "type": "string", "minLength": 10, "maxLength": 1200 },
+        "logoUrl": { "type": "string", "maxLength": 500 },
+        "bannerUrl": { "type": "string", "maxLength": 500 },
+        "city": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "country": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "phone": { "type": "string", "minLength": 6, "maxLength": 32 },
+        "whatsappPhone": { "type": "string", "maxLength": 32 },
+        "deliveryInfo": { "type": "string", "maxLength": 400 },
+        "deliveryZones": { "type": "array" },
+        "deliveryPartners": { "type": "array" },
+        "handoverModes": { "type": "array" },
+        "commissionRate": { "type": "number" },
+        "verificationStatus": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "isActive": { "type": "boolean" },
+        "ratingAvg": { "type": "number" },
+        "reviewCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerUid", "name", "slug", "description", "city", "country", "phone", "commissionRate", "verificationStatus", "isActive", "createdAt", "updatedAt"]
+    },
+    "SellerDocument": {
+      "title": "SellerDocument",
+      "description": "Seller KYC verification document metadata.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "storeId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "docType": { "type": "string", "enum": ["CNI", "RCCM", "IFU", "PASSEPORT"] },
+        "docReference": { "type": "string", "minLength": 3, "maxLength": 80 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "storeId", "ownerUid", "docType", "docReference", "status", "createdAt"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Marketplace product category or subcategory.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 80, "pattern": "^[a-z0-9\\-]+$" },
+        "parentId": { "type": "string", "maxLength": 128 },
+        "description": { "type": "string", "maxLength": 300 },
+        "sortOrder": { "type": "integer" },
+        "isActive": { "type": "boolean" }
+      },
+      "required": ["id", "name", "slug", "sortOrder", "isActive"]
+    },
+    "Brand": {
+      "title": "Brand",
+      "description": "Registered product brand.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 80, "pattern": "^[a-z0-9\\-]+$" },
+        "country": { "type": "string", "maxLength": 80 },
+        "isActive": { "type": "boolean" }
+      },
+      "required": ["id", "name", "slug", "isActive"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Catalog product belonging to an approved or draft store.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "storeId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "storeName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 3, "maxLength": 140 },
+        "sku": { "type": "string", "minLength": 2, "maxLength": 50 },
+        "shortDescription": { "type": "string", "minLength": 5, "maxLength": 240 },
+        "description": { "type": "string", "minLength": 10, "maxLength": 3000 },
+        "categoryId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "categoryName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "subCategoryName": { "type": "string", "maxLength": 80 },
+        "brandName": { "type": "string", "maxLength": 80 },
+        "priceXof": { "type": "integer" },
+        "oldPriceXof": { "type": "integer" },
+        "stockQuantity": { "type": "integer" },
+        "condition": { "type": "string", "enum": ["new", "used", "refurbished"] },
+        "images": { "type": "array" },
+        "variants": { "type": "array" },
+        "attributes": { "type": "array" },
+        "status": { "type": "string", "enum": ["draft", "published", "archived"] },
+        "moderationStatus": { "type": "string", "enum": ["approved", "pending", "rejected", "removed"] },
+        "moderationReason": { "type": "string", "maxLength": 300 },
+        "isFeatured": { "type": "boolean" },
+        "isSponsored": { "type": "boolean" },
+        "salesCount": { "type": "integer" },
+        "ratingAvg": { "type": "number" },
+        "reviewCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "storeId", "storeName", "ownerUid", "name", "sku", "shortDescription", "description", "categoryId", "categoryName", "priceXof", "stockQuantity", "condition", "images", "status", "createdAt", "updatedAt"]
+    },
+    "ProductReview": {
+      "title": "ProductReview",
+      "description": "Verified customer review on a product with moderation & seller reply.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "storeId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "rating": { "type": "integer" },
+        "comment": { "type": "string", "minLength": 5, "maxLength": 1000 },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "isVerifiedPurchase": { "type": "boolean" },
+        "sellerReply": { "type": "string", "maxLength": 600 },
+        "sellerReplyAt": { "type": "string", "format": "date-time" },
+        "reportCount": { "type": "integer" },
+        "moderationStatus": { "type": "string", "enum": ["visible", "flagged", "hidden"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "productId", "storeId", "authorUid", "authorName", "rating", "comment", "createdAt"]
+    },
+    "Address": {
+      "title": "Address",
+      "description": "Customer delivery address in Benin or West Africa.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "label": { "type": "string", "minLength": 2, "maxLength": 50 },
+        "recipientName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "phone": { "type": "string", "minLength": 6, "maxLength": 32 },
+        "city": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "district": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "landmark": { "type": "string", "maxLength": 200 },
+        "country": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "isDefault": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "label", "recipientName", "phone", "city", "district", "country", "isDefault", "createdAt", "updatedAt"]
+    },
+    "Cart": {
+      "title": "Cart",
+      "description": "Single-vendor active shopping cart for a user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "storeId": { "type": "string", "maxLength": 128 },
+        "storeName": { "type": "string", "maxLength": 100 },
+        "items": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "items", "updatedAt"]
+    },
+    "CommissionRule": {
+      "title": "CommissionRule",
+      "description": "Configurable 3-tier marketplace commission rules (store > category > global).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "scope": { "type": "string", "enum": ["global", "category", "store"] },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "targetLabel": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "rate": { "type": "number" },
+        "isActive": { "type": "boolean" },
+        "notes": { "type": "string", "maxLength": 300 },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "scope", "targetLabel", "rate", "isActive", "updatedBy", "createdAt", "updatedAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer order with historical commission snapshot & delivery/payment info.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderNumber": { "type": "string", "minLength": 4, "maxLength": 32 },
+        "parentGroupId": { "type": "string", "maxLength": 128 },
+        "buyerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "buyerName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "buyerPhone": { "type": "string", "minLength": 6, "maxLength": 32 },
+        "storeId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "storeName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "storeOwnerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "deliveryCity": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "deliveryAddress": { "type": "string", "minLength": 5, "maxLength": 300 },
+        "deliveryZoneLabel": { "type": "string", "maxLength": 120 },
+        "deliveryDelayLabel": { "type": "string", "maxLength": 120 },
+        "deliveryPartnerName": { "type": "string", "maxLength": 120 },
+        "deliveryHandoverMode": { "type": "string", "maxLength": 160 },
+        "paymentMethod": { "type": "string", "enum": ["cash_on_delivery", "mobile_money_on_delivery", "online_mobile_money", "online_card"] },
+        "paymentProvider": { "type": "string", "enum": ["cod", "fedapay", "kkiapay", "cinetpay", "dev_simulation"] },
+        "paymentReference": { "type": "string", "maxLength": 128 },
+        "paymentStatus": { "type": "string", "enum": ["pending", "authorized", "paid", "failed", "refunded", "partially_refunded"] },
+        "status": { "type": "string", "enum": ["pending", "confirmed", "preparing", "shipped", "delivered", "cancelled", "refunded"] },
+        "subtotalXof": { "type": "integer" },
+        "discountXof": { "type": "integer" },
+        "couponCode": { "type": "string", "maxLength": 32 },
+        "deliveryFeeXof": { "type": "integer" },
+        "commissionRate": { "type": "number" },
+        "commissionScope": { "type": "string", "enum": ["store", "category", "global"] },
+        "commissionRuleLabel": { "type": "string", "maxLength": 120 },
+        "commissionXof": { "type": "integer" },
+        "sellerNetXof": { "type": "integer" },
+        "totalXof": { "type": "integer" },
+        "notes": { "type": "string", "maxLength": 400 },
+        "assignedDeliveryUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "orderNumber", "buyerUid", "buyerName", "buyerPhone", "storeId", "storeName", "storeOwnerUid", "deliveryCity", "deliveryAddress", "paymentMethod", "paymentStatus", "status", "subtotalXof", "deliveryFeeXof", "commissionRate", "commissionXof", "sellerNetXof", "totalXof", "createdAt", "updatedAt"]
+    },
+    "OrderItem": {
+      "title": "OrderItem",
+      "description": "Line item snapshot inside an order subcollection.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productName": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "sku": { "type": "string", "minLength": 2, "maxLength": 50 },
+        "categoryId": { "type": "string", "maxLength": 128 },
+        "variantLabel": { "type": "string", "maxLength": 80 },
+        "quantity": { "type": "integer" },
+        "unitPriceXof": { "type": "integer" },
+        "lineTotalXof": { "type": "integer" }
+      },
+      "required": ["id", "orderId", "productId", "productName", "sku", "quantity", "unitPriceXof", "lineTotalXof"]
+    },
+    "OrderStatusHistory": {
+      "title": "OrderStatusHistory",
+      "description": "Immutable status transition event on an order.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "status": { "type": "string", "enum": ["pending", "confirmed", "preparing", "shipped", "delivered", "cancelled", "refunded"] },
+        "note": { "type": "string", "maxLength": 250 },
+        "actorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorRole": { "type": "string", "enum": ["CUSTOMER", "SELLER", "DELIVERY_AGENT", "SUPPORT_AGENT", "ADMIN"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "orderId", "status", "actorUid", "actorRole", "createdAt"]
+    },
+    "PaymentTransaction": {
+      "title": "PaymentTransaction",
+      "description": "Payment transaction log linked to an order.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderNumber": { "type": "string", "minLength": 4, "maxLength": 32 },
+        "buyerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "storeId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "provider": { "type": "string", "enum": ["cod", "fedapay", "kkiapay", "cinetpay", "dev_simulation"] },
+        "method": { "type": "string", "enum": ["cash_on_delivery", "mobile_money_on_delivery", "online_mobile_money", "online_card"] },
+        "amountXof": { "type": "integer" },
+        "currency": { "type": "string", "enum": ["XOF"] },
+        "status": { "type": "string", "enum": ["pending", "authorized", "paid", "failed", "refunded", "partially_refunded"] },
+        "externalRef": { "type": "string", "maxLength": 128 },
+        "isSimulation": { "type": "boolean" },
+        "verificationSource": { "type": "string", "enum": ["server_webhook", "server_verify", "cod_delivery", "simulation"] },
+        "failureReason": { "type": "string", "maxLength": 300 },
+        "refundedXof": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "orderId", "orderNumber", "buyerUid", "storeId", "provider", "method", "amountXof", "currency", "status", "isSimulation", "verificationSource", "createdAt", "updatedAt"]
+    },
+    "WalletLedgerEntry": {
+      "title": "WalletLedgerEntry",
+      "description": "Internal accounting ledger entry for seller sales, commissions, and refunds.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "storeId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderId": { "type": "string", "maxLength": 128 },
+        "orderNumber": { "type": "string", "maxLength": 32 },
+        "entryType": { "type": "string", "enum": ["sale_pending", "sale_available", "commission", "refund", "blocked", "withdrawal"] },
+        "amountXof": { "type": "integer" },
+        "direction": { "type": "string", "enum": ["credit", "debit"] },
+        "description": { "type": "string", "minLength": 2, "maxLength": 240 },
+        "status": { "type": "string", "enum": ["pending", "available", "blocked", "settled"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "storeId", "ownerUid", "entryType", "amountXof", "direction", "description", "status", "createdAt"]
+    },
+    "PromoCoupon": {
+      "title": "PromoCoupon",
+      "description": "Platform or store promotional coupon.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "code": { "type": "string", "minLength": 3, "maxLength": 32 },
+        "scope": { "type": "string", "enum": ["platform", "store"] },
+        "storeId": { "type": "string", "maxLength": 128 },
+        "discountType": { "type": "string", "enum": ["percent", "fixed_xof"] },
+        "discountValue": { "type": "integer" },
+        "minOrderXof": { "type": "integer" },
+        "maxUses": { "type": "integer" },
+        "usedCount": { "type": "integer" },
+        "startsAt": { "type": "string" },
+        "endsAt": { "type": "string" },
+        "isActive": { "type": "boolean" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "code", "scope", "discountType", "discountValue", "minOrderXof", "maxUses", "usedCount", "startsAt", "endsAt", "isActive", "createdBy", "createdAt"]
+    },
+    "MarketingCampaign": {
+      "title": "MarketingCampaign",
+      "description": "Sponsored products and promotional campaigns requiring admin approval.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 4, "maxLength": 120 },
+        "campaignType": { "type": "string", "enum": ["sponsored_product", "banner", "official_promo"] },
+        "storeId": { "type": "string", "maxLength": 128 },
+        "storeName": { "type": "string", "maxLength": 100 },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productId": { "type": "string", "maxLength": 128 },
+        "productName": { "type": "string", "maxLength": 140 },
+        "bannerImageUrl": { "type": "string", "maxLength": 500 },
+        "targetUrl": { "type": "string", "maxLength": 300 },
+        "budgetXof": { "type": "integer" },
+        "impressions": { "type": "integer" },
+        "clicks": { "type": "integer" },
+        "startsAt": { "type": "string" },
+        "endsAt": { "type": "string" },
+        "approvalStatus": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "campaignType", "ownerUid", "budgetXof", "impressions", "clicks", "startsAt", "endsAt", "approvalStatus", "isActive", "createdAt", "updatedAt"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "Direct messaging thread between Customer, Seller, and Support.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "participantUids": { "type": "array" },
+        "channelType": { "type": "string", "enum": ["buyer_seller", "buyer_support", "seller_support"] },
+        "storeId": { "type": "string", "maxLength": 128 },
+        "storeName": { "type": "string", "maxLength": 100 },
+        "orderId": { "type": "string", "maxLength": 128 },
+        "subject": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "lastMessagePreview": { "type": "string", "maxLength": 200 },
+        "unreadByUids": { "type": "array" },
+        "isBlocked": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "participantUids", "channelType", "subject", "lastMessagePreview", "unreadByUids", "createdAt", "updatedAt"]
+    },
+    "DirectMessage": {
+      "title": "DirectMessage",
+      "description": "Single message inside a conversation.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "conversationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "senderRole": { "type": "string", "enum": ["CUSTOMER", "SELLER", "DELIVERY_AGENT", "SUPPORT_AGENT", "ADMIN"] },
+        "body": { "type": "string", "minLength": 1, "maxLength": 1500 },
+        "readByUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "conversationId", "senderUid", "senderName", "senderRole", "body", "readByUids", "createdAt"]
+    },
+    "Favorite": {
+      "title": "Favorite",
+      "description": "User favorite product bookmark.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "storeId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productName": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "priceXof": { "type": "integer" },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "productId", "storeId", "productName", "priceXof", "createdAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "User or seller notification item.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "body": { "type": "string", "minLength": 2, "maxLength": 400 },
+        "type": { "type": "string", "enum": ["order", "seller", "support", "system", "marketing", "message"] },
+        "isRead": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "title", "body", "type", "isRead", "createdAt"]
+    },
+    "SupportTicket": {
+      "title": "SupportTicket",
+      "description": "Customer complaint, contact request, or dispute ticket.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128 },
+        "userName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "userEmail": { "type": "string", "format": "email", "maxLength": 254 },
+        "orderId": { "type": "string", "maxLength": 128 },
+        "subject": { "type": "string", "minLength": 4, "maxLength": 150 },
+        "category": { "type": "string", "enum": ["payment", "delivery", "product", "seller", "refund", "account", "other", "order_issue", "seller_inquiry", "technical", "general"] },
+        "description": { "type": "string", "minLength": 10, "maxLength": 2000 },
+        "attachmentUrls": { "type": "array" },
+        "assignedAgentUid": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["open", "in_progress", "resolved", "closed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userName", "userEmail", "subject", "category", "description", "status", "createdAt", "updatedAt"]
+    },
+    "TicketMessage": {
+      "title": "TicketMessage",
+      "description": "Message inside a support ticket conversation.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ticketId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "senderRole": { "type": "string", "enum": ["CUSTOMER", "SELLER", "SUPPORT_AGENT", "ADMIN"] },
+        "body": { "type": "string", "minLength": 1, "maxLength": 1500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ticketId", "senderUid", "senderName", "senderRole", "body", "createdAt"]
+    },
+    "Publication": {
+      "title": "Publication",
+      "description": "Official marketplace announcements and promotional campaigns.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 4, "maxLength": 140 },
+        "subtitle": { "type": "string", "maxLength": 220 },
+        "body": { "type": "string", "minLength": 10, "maxLength": 2000 },
+        "category": { "type": "string", "enum": ["announcement", "promotion", "seller_spotlight"] },
+        "isPublished": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "body", "category", "isPublished", "createdAt"]
+    },
+    "BannerItem": {
+      "title": "BannerItem",
+      "description": "Promotional homepage banner managed by Admin.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "subtitle": { "type": "string", "maxLength": 240 },
+        "ctaLabel": { "type": "string", "maxLength": 40 },
+        "targetRoute": { "type": "string", "maxLength": 120 },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "isActive": { "type": "boolean" },
+        "sortOrder": { "type": "integer" }
+      },
+      "required": ["id", "title", "subtitle", "ctaLabel", "targetRoute", "isActive", "sortOrder"]
+    },
+    "SystemSetting": {
+      "title": "SystemSetting",
+      "description": "Marketplace global configuration.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "defaultCommissionRate": { "type": "number" },
+        "defaultDeliveryFeeXof": { "type": "integer" },
+        "freeDeliveryThresholdXof": { "type": "integer" },
+        "currency": { "type": "string", "enum": ["XOF"] },
+        "activePaymentProvider": { "type": "string", "enum": ["cod", "fedapay", "kkiapay", "cinetpay", "dev_simulation"] },
+        "whatsappSupportNumber": { "type": "string", "maxLength": 32 },
+        "whatsappApiConfigured": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "defaultCommissionRate", "defaultDeliveryFeeXof", "freeDeliveryThresholdXof", "currency", "updatedAt"]
+    },
+    "ActivityLog": {
+      "title": "ActivityLog",
+      "description": "Admin and support audit activity log.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorEmail": { "type": "string", "maxLength": 254 },
+        "action": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "targetType": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "targetId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "details": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "actorUid", "action", "targetType", "targetId", "details", "createdAt"]
+    },
+    "ParentOrderGroup": {
+      "title": "ParentOrderGroup",
+      "description": "V2 Multi-vendor parent order grouping per-seller sub-orders.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "groupNumber": { "type": "string", "minLength": 4, "maxLength": 32 },
+        "buyerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "totalItemsXof": { "type": "integer" },
+        "totalDeliveryXof": { "type": "integer" },
+        "totalDiscountXof": { "type": "integer" },
+        "grandTotalXof": { "type": "integer" },
+        "subOrderIds": { "type": "array" },
+        "paymentProvider": { "type": "string", "enum": ["cod", "fedapay", "kkiapay", "cinetpay", "dev_simulation"] },
+        "paymentStatus": { "type": "string", "enum": ["pending", "authorized", "paid", "failed", "refunded", "partially_refunded"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "groupNumber", "buyerUid", "totalItemsXof", "totalDeliveryXof", "totalDiscountXof", "grandTotalXof", "subOrderIds", "paymentProvider", "paymentStatus", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{userId}": { "schema": { "$ref": "#/entities/AdminRecord" }, "description": "Authoritative admin role records." },
+    "/profiles/{userId}": { "schema": { "$ref": "#/entities/UserProfile" }, "description": "Publicly safe user profile records." },
+    "/profiles/{userId}/private/{docId}": { "schema": { "$ref": "#/entities/UserPrivateInfo" }, "description": "Strictly isolated PII subcollection for each user." },
+    "/user_roles/{userId}": { "schema": { "$ref": "#/entities/UserRoleDoc" }, "description": "Multi-role assignments managed by admins." },
+    "/seller_profiles/{sellerId}": { "schema": { "$ref": "#/entities/SellerProfile" }, "description": "Seller verification profiles and commission parameters." },
+    "/stores/{storeId}": { "schema": { "$ref": "#/entities/Store" }, "description": "Multi-vendor storefronts." },
+    "/seller_documents/{docId}": { "schema": { "$ref": "#/entities/SellerDocument" }, "description": "Seller KYC verification documents." },
+    "/categories/{categoryId}": { "schema": { "$ref": "#/entities/Category" }, "description": "Marketplace categories." },
+    "/brands/{brandId}": { "schema": { "$ref": "#/entities/Brand" }, "description": "Marketplace brands." },
+    "/products/{productId}": { "schema": { "$ref": "#/entities/Product" }, "description": "Marketplace products catalog." },
+    "/product_reviews/{reviewId}": { "schema": { "$ref": "#/entities/ProductReview" }, "description": "Customer product reviews." },
+    "/addresses/{addressId}": { "schema": { "$ref": "#/entities/Address" }, "description": "Customer delivery addresses." },
+    "/carts/{userId}": { "schema": { "$ref": "#/entities/Cart" }, "description": "Single-vendor user cart." },
+    "/commission_rules/{ruleId}": { "schema": { "$ref": "#/entities/CommissionRule" }, "description": "Configurable marketplace commission rules." },
+    "/orders/{orderId}": { "schema": { "$ref": "#/entities/Order" }, "description": "Customer orders." },
+    "/orders/{orderId}/items/{itemId}": { "schema": { "$ref": "#/entities/OrderItem" }, "description": "Line items belonging to an order." },
+    "/orders/{orderId}/status_history/{historyId}": { "schema": { "$ref": "#/entities/OrderStatusHistory" }, "description": "Immutable order status audit history." },
+    "/payment_transactions/{txId}": { "schema": { "$ref": "#/entities/PaymentTransaction" }, "description": "Payment gateway & simulation transaction logs." },
+    "/wallet_ledger/{entryId}": { "schema": { "$ref": "#/entities/WalletLedgerEntry" }, "description": "Internal accounting ledger for seller revenues and commissions." },
+    "/coupons/{couponId}": { "schema": { "$ref": "#/entities/PromoCoupon" }, "description": "Promotional discount coupons." },
+    "/marketing_campaigns/{campaignId}": { "schema": { "$ref": "#/entities/MarketingCampaign" }, "description": "Sponsored products and promotional ad campaigns." },
+    "/conversations/{convId}": { "schema": { "$ref": "#/entities/Conversation" }, "description": "Direct messaging conversations." },
+    "/conversations/{convId}/messages/{messageId}": { "schema": { "$ref": "#/entities/DirectMessage" }, "description": "Messages inside a direct conversation." },
+    "/favorites/{favoriteId}": { "schema": { "$ref": "#/entities/Favorite" }, "description": "User favorite products." },
+    "/notifications/{notifId}": { "schema": { "$ref": "#/entities/Notification" }, "description": "User and seller notifications." },
+    "/support_tickets/{ticketId}": { "schema": { "$ref": "#/entities/SupportTicket" }, "description": "Customer support tickets and claims." },
+    "/support_tickets/{ticketId}/messages/{messageId}": { "schema": { "$ref": "#/entities/TicketMessage" }, "description": "Conversation messages on a support ticket." },
+    "/publications/{pubId}": { "schema": { "$ref": "#/entities/Publication" }, "description": "Official ED-COMMERCE announcements and promos." },
+    "/banners/{bannerId}": { "schema": { "$ref": "#/entities/BannerItem" }, "description": "Active promotional banners." },
+    "/system_settings/{settingId}": { "schema": { "$ref": "#/entities/SystemSetting" }, "description": "Global marketplace configuration." },
+    "/activity_logs/{logId}": { "schema": { "$ref": "#/entities/ActivityLog" }, "description": "Admin and support audit logs." },
+    "/parent_order_groups/{groupId}": { "schema": { "$ref": "#/entities/ParentOrderGroup" }, "description": "V2 multi-vendor parent order groups." }
+  }
+}
